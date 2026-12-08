@@ -1,3 +1,4 @@
+import asyncio
 """Conector do kit: liga o Chatwoot (chat on-line) ao Dify (o "cérebro" do bot).
 
 Fluxo: o Chatwoot avisa que chegou mensagem -> o conector pergunta ao Dify ->
@@ -43,6 +44,10 @@ def saude():
 @app.post("/webhook")
 async def webhook(request: Request):
     ev = await request.json()
+    asyncio.create_task(processar_evento(ev))
+    return {"ok": True}
+
+async def processar_evento(ev: dict):
     # 1. Só mensagens novas do usuário, em conversas que ainda estão com o bot
     if ev.get("event") != "message_created" or ev.get("message_type") != "incoming":
         return {"ok": True}
